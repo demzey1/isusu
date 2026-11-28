@@ -599,6 +599,174 @@ contract IsusuTest is Test {
         _assertSolvent();
     }
 
+    /// @dev A deferred pot withdrawn mid-circle must count as received. Without
+    ///      that, the final pool distribution treats it as a deficit and pays
+    ///      the same member twice.
+    function testWithdrawnDeferredPayoutIsNotToppedUpAtSettlement() public {
+        uint256 id = _create();
+
+        for (uint256 i; i < N - 1; ++i) {
+            vm.prank(members[i]);
+            isusu.join(id, uint8(i + 1));
+        }
+        // Slot 1 cannot accept USDT, so the round-1 pot fails when slot 5 fills
+        // the circle.
+        usdt.setFrozen(members[0], true);
+        vm.prank(members[4]);
+        isusu.join(id, 5);
+
+        Isusu.Member memory seat1 = isusu.getMember(id, members[0]);
+        assertEq(seat1.owed, C * N, "pot deferred");
+        assertEq(seat1.received, 0, "nothing transferred yet");
+
+        uint256[] memory start = new uint256[](N);
+        for (uint256 i; i < N; ++i) {
+            start[i] = usdt.balanceOf(members[i]);
+        }
+
+        usdt.setFrozen(members[0], false);
+        vm.prank(members[0]);
+        isusu.withdraw(id);
+        assertEq(usdt.balanceOf(members[0]) - start[0], C * N, "deferred pot withdrawn");
+        seat1 = isusu.getMember(id, members[0]);
+        assertEq(seat1.owed, 0, "no balance left owed");
+        assertEq(seat1.received, C * N, "withdrawal counted as received");
+        _assertSolvent();
+
+        // Everyone pays rounds 2..4. In round 5, slot 5 (zero collateral) is
+        // the only payer missing: it is defaulted in its own payout round, so
+        // the short pot is forfeited and no other member is left short.
+        for (uint256 r = 2; r < N; ++r) {
+            _contributeAll(id);
+        }
+        for (uint256 i; i < N - 1; ++i) {
+            vm.prank(members[i]);
+            isusu.contribute(id);
+        }
+        vm.warp(uint256(isusu.getCircle(id).deadline) + uint256(isusu.GRACE_PERIOD()) + 1);
+        isusu.closeRound(id);
+        assertTrue(isusu.getMember(id, members[4]).defaulted, "slot 5 defaulted");
+        assertTrue(isusu.getCircle(id).finished, "circle finished");
+
+        // The forfeited 4*C is shared by the four payers in proportion to what
+        // they paid in; the withdrawn payout is not a deficit to top up again.
+        uint256 pool = 4 * C;
+        uint256 weight;
+        for (uint256 i; i < N - 1; ++i) {
+            weight += isusu.getMember(id, members[i]).deposited;
+        }
+        assertEq(weight, 30 * C, "payer deposits");
+
+        uint256[] memory refunds = new uint256[](N - 1);
+        uint256 refunded;
+        for (uint256 i; i < N - 1; ++i) {
+            refunds[i] = (pool * isusu.getMember(id, members[i]).deposited) / weight;
+            refunded += refunds[i];
+        }
+        refunds[N - 2] += pool - refunded; // integer dust, as in _distributePool
+
+        for (uint256 i; i < N - 1; ++i) {
+            uint8 slot = uint8(i + 1);
+            uint256 pot = C * N;
+            uint256 expectedCredit = C * (N - slot) + refunds[i];
+            Isusu.Member memory m = isusu.getMember(id, members[i]);
+
+            assertEq(m.received, pot, "one pot per member");
+            assertEq(m.owed, 0, "nothing owed after withdrawal");
+            assertEq(m.credit, expectedCredit, "collateral plus pro-rata refund only");
+
+            vm.prank(members[i]);
+            isusu.withdraw(id);
+            // `start` is taken after joining: the first pot was already paid
+            // out, later pots arrive during the run, and rounds 2..5 cost 4*C.
+            assertEq(usdt.balanceOf(members[i]) - start[i], pot + expectedCredit - 4 * C, "no extra payout");
+        }
+
+        assertEq(usdt.balanceOf(address(isusu)), 0, "no funds stranded");
+        _assertSolvent();
+    }
+
+    /// @dev The round-1 recipient is frozen before the final join, so the
+    ///      payout fails inside `join` at the exact moment the circle fills.
+    function testPayoutFailureWhenCircleFills() public {
+        uint256 id = _create();
+
+        for (uint256 i; i < N - 1; ++i) {
+            vm.prank(members[i]);
+            isusu.join(id, uint8(i + 1));
+        }
+        usdt.setFrozen(members[0], true);
+        vm.prank(members[4]);
+        isusu.join(id, 5);
+
+        Isusu.CircleView memory c = isusu.getCircle(id);
+        Isusu.Member memory seat1 = isusu.getMember(id, members[0]);
+        assertEq(c.round, 2, "round 1 settled");
+        assertFalse(c.finished, "circle still running");
+        assertEq(seat1.received, 0, "transfer failed");
+        assertEq(seat1.owed, C * N, "pot credited for withdrawal");
+        assertEq(usdt.balanceOf(address(isusu)), 15 * C, "pot stayed in the contract");
+        _assertSolvent();
+
+        uint256 before = usdt.balanceOf(members[0]);
+        usdt.setFrozen(members[0], false);
+        vm.prank(members[0]);
+        isusu.withdraw(id);
+        assertEq(usdt.balanceOf(members[0]) - before, C * N, "deferred pot paid");
+        seat1 = isusu.getMember(id, members[0]);
+        assertEq(seat1.owed, 0, "balance cleared");
+        assertEq(seat1.received, C * N, "payout recorded as received");
+
+        for (uint256 r = 2; r <= N; ++r) {
+            _contributeAll(id);
+        }
+        assertTrue(isusu.getCircle(id).finished, "circle finished");
+        assertEq(isusu.getMember(id, members[0]).received, C * N, "no second payout");
+        _assertSolvent();
+
+        for (uint256 i; i < N; ++i) {
+            Isusu.Member memory m = isusu.getMember(id, members[i]);
+            if (m.credit == 0 && m.owed == 0) continue; // slot 5 has no collateral
+            vm.prank(members[i]);
+            isusu.withdraw(id);
+        }
+        assertEq(usdt.balanceOf(address(isusu)), 0, "no funds stranded");
+        _assertSolvent();
+    }
+
+    /// @dev Cancelled circles have no payouts to defer; `withdraw` only returns
+    ///      the deposit recorded by `cancelCircle`.
+    function testWithdrawAfterCancelCircle() public {
+        uint256 id = _create();
+        uint256[] memory start = new uint256[](N);
+
+        for (uint256 i; i < N - 1; ++i) {
+            start[i] = usdt.balanceOf(members[i]);
+            vm.prank(members[i]);
+            isusu.join(id, uint8(i + 1));
+        }
+
+        vm.warp(uint256(isusu.getCircle(id).joinDeadline) + 1);
+        vm.expectEmit(true, false, false, false, address(isusu));
+        emit Isusu.Cancelled(id);
+        isusu.cancelCircle(id);
+
+        for (uint256 i; i < N - 1; ++i) {
+            Isusu.Member memory m = isusu.getMember(id, members[i]);
+            assertEq(m.owed, 0, "no deferred payout in an unfilled circle");
+            assertEq(m.received, 0, "no payout was made");
+            assertEq(m.credit, C * (N + 1 - (i + 1)), "full refund owed");
+
+            vm.prank(members[i]);
+            isusu.withdraw(id);
+            assertEq(usdt.balanceOf(members[i]), start[i], "refunded exactly");
+            assertEq(isusu.getMember(id, members[i]).received, 0, "refund is not a payout");
+        }
+
+        assertEq(usdt.balanceOf(address(isusu)), 0, "no funds stranded");
+        _assertSolvent();
+    }
+
     function testFinalPayoutTransferFailureIsWithdrawable() public {
         uint256 id = _create();
         _joinAll(id);
@@ -749,6 +917,60 @@ contract IsusuTest is Test {
         }
         net += int256(usdt.balanceOf(address(isusu)));
         assertEq(net, 0, "USDT created or destroyed");
+        _assertSolvent();
+    }
+
+    /// @dev Random interleaving of overdue settlements and late payments. A
+    ///      late `contribute` may close a round itself, or may land after a
+    ///      `closeRound` and pay the next round instead; neither may break the
+    ///      contract's balance/liability invariant.
+    function testFuzz_RandomCloseRoundAndLateContributions(bool twoUsdt, uint256 seed) public {
+        uint128 contribution = twoUsdt ? isusu.TWO_USDT() : isusu.ONE_USDT();
+        uint256 id = _createWith(contribution, DUR, WINDOW);
+
+        uint256[] memory start = new uint256[](N);
+        for (uint256 i; i < N; ++i) {
+            start[i] = usdt.balanceOf(members[i]);
+        }
+        _joinAll(id);
+
+        for (uint256 step = 0; step < 32 && !isusu.getCircle(id).finished; ++step) {
+            uint8 roll = uint8(uint256(keccak256(abi.encode(seed, step))) & 0xff);
+
+            if (roll % 3 == 0) {
+                // Anyone may settle once the round is past its grace period.
+                uint256 when = uint256(isusu.getCircle(id).deadline) + uint256(isusu.GRACE_PERIOD()) + 1 + roll % 5;
+                vm.warp(when);
+                isusu.closeRound(id);
+            } else {
+                address m = members[roll % N];
+                Isusu.Member memory mm = isusu.getMember(id, m);
+                if (mm.slot == 0 || mm.defaulted || mm.paid) continue;
+
+                // Half the payments arrive after the round deadline.
+                if (roll % 2 == 0) vm.warp(uint256(isusu.getCircle(id).deadline) + 1 + roll % 3);
+                vm.prank(m);
+                isusu.contribute(id);
+            }
+            _assertSolvent();
+        }
+
+        // Finish whatever the random schedule left open.
+        while (!isusu.getCircle(id).finished) {
+            vm.warp(uint256(isusu.getCircle(id).deadline) + uint256(isusu.GRACE_PERIOD()) + 1);
+            isusu.closeRound(id);
+        }
+        _assertSolvent();
+
+        for (uint256 i; i < N; ++i) {
+            Isusu.Member memory m = isusu.getMember(id, members[i]);
+            if (m.credit > 0 || m.owed > 0) {
+                vm.prank(members[i]);
+                isusu.withdraw(id);
+            }
+            if (!m.defaulted) assertGe(usdt.balanceOf(members[i]), start[i], "non-defaulter made whole");
+        }
+        assertEq(usdt.balanceOf(address(isusu)), 0, "no funds stranded");
         _assertSolvent();
     }
 
