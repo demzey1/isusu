@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { isAddress } from "viem";
 
+import { ButtonLink } from "@/components/button";
+import { ArrowRight } from "@/components/icons";
 import { ProfileView } from "@/components/profile-view";
 
 export const metadata: Metadata = {
@@ -14,20 +15,19 @@ export default async function ProfilePage({ params }: { params: Promise<{ addres
 
   if (!isAddress(address)) {
     return (
-      <div className="mx-auto w-full max-w-2xl px-4 py-20 text-center sm:px-6">
-        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-clay">Not an address</p>
-        <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.03em]">
-          That link doesn&apos;t point to a wallet.
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-ink/55">
-          A profile link looks like <span className="font-mono text-xs">/profile/0x…</span>.
+      <div className="container-shell section-shell">
+        <p className="label text-clay">Not an address</p>
+        <h1 className="mt-4 max-w-2xl">That link does not point to a wallet.</h1>
+        <p className="mt-6 text-[17px] leading-relaxed text-secondary">
+          A profile link looks like{" "}
+          <span className="scroll-box whitespace-nowrap font-mono text-[13px] text-ink">
+            /profile/0x…
+          </span>
+          .
         </p>
-        <Link
-          href="/pools"
-          className="mt-6 inline-flex rounded-full bg-marigold px-5 py-3 text-sm font-semibold text-ink"
-        >
-          Browse circles
-        </Link>
+        <ButtonLink href="/pools" className="mt-8">
+          Browse circles <ArrowRight />
+        </ButtonLink>
       </div>
     );
   }

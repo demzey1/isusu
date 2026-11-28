@@ -3,102 +3,94 @@
 import Link from "next/link";
 import type { Address } from "viem";
 
+import { ButtonLink } from "@/components/button";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { formatUsdt } from "@/lib/format";
 import { useNow, useProfile } from "@/lib/hooks";
 import { circleStatus, STATUS_LABEL, type CircleStatus } from "@/lib/types";
 
-const CHIP: Record<CircleStatus, string> = {
-  open: "border-marigold/50 bg-marigold/20 text-ink",
-  active: "border-ink/20 bg-ink/[0.06] text-ink/70",
-  finished: "border-ink/15 bg-ink/[0.05] text-ink/55",
-  cancelled: "border-clay/25 bg-clay/[0.08] text-clay",
-  expired: "border-clay/25 bg-clay/[0.08] text-clay",
+const STATUS_TONE: Record<CircleStatus, string> = {
+  open: "text-ink",
+  active: "text-ink",
+  finished: "text-secondary",
+  cancelled: "text-clay",
+  expired: "text-clay",
 };
+
+function netLabel(net: bigint) {
+  const abs = net < 0n ? -net : net;
+  return `${net > 0n ? "+" : net < 0n ? "-" : ""}${formatUsdt(abs)}`;
+}
 
 export function ProfileView({ address }: { address: Address }) {
   const now = useNow();
   const { entries, stats, isLoading, isError } = useProfile(address);
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-      <Link
-        href="/pools"
-        className="inline-flex items-center gap-1.5 text-sm text-ink/45 transition hover:text-ink"
-      >
+    <div className="container-shell section-shell">
+      <ButtonLink href="/pools" variant="ghost" className="-ml-2">
         <ArrowRight className="h-4 w-4 rotate-180" /> All circles
-      </Link>
+      </ButtonLink>
 
-      <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-ink/45">
-            On-chain record
-          </p>
-          <h1 className="mt-2 font-display text-[clamp(2.1rem,4.5vw,3.3rem)] font-semibold leading-[1.0] tracking-[-0.04em]">
-            Circle history
-          </h1>
-          <p className="mt-2 break-anywhere font-mono text-xs text-ink/45">{address}</p>
-        </div>
+      <div className="mt-8 min-w-0">
+        <p className="label">On-chain record</p>
+        <h1 className="mt-4">Circle history</h1>
+        <p className="scroll-box mt-4 whitespace-nowrap font-mono text-[13px] text-secondary">
+          {address}
+        </p>
       </div>
 
-      <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-4">
         {[
-          { label: "Circles joined", value: String(stats.circles), tone: "text-ink" },
-          { label: "Completed", value: String(stats.completed), tone: "text-ink" },
-          { label: "Defaults", value: String(stats.defaults), tone: stats.defaults ? "text-clay" : "text-ink" },
-          { label: "Pots received", value: `${formatUsdt(stats.received)}`, tone: "text-ink" },
+          { label: "Circles joined", value: String(stats.circles) },
+          { label: "Completed", value: String(stats.completed) },
+          { label: "Defaults", value: String(stats.defaults) },
+          { label: "Pots received", value: formatUsdt(stats.received) },
         ].map((stat) => (
-          <div key={stat.label} className="rounded-2xl border border-ink/[0.09] bg-white/45 p-4">
-            <dt className="text-[0.62rem] uppercase tracking-[0.12em] text-ink/35">{stat.label}</dt>
-            <dd className={`tnum mt-1 font-mono text-xl ${stat.tone}`}>{stat.value}</dd>
+          <div key={stat.label} className="card min-w-0 p-5">
+            <dt className="label">{stat.label}</dt>
+            <dd className="tnum mt-2 font-mono text-2xl text-ink">{stat.value}</dd>
           </div>
         ))}
       </dl>
 
-      {stats.refundable > 0n && (
-        <div className="mt-3 flex flex-col gap-2 rounded-2xl border border-marigold/40 bg-marigold/[0.12] p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-sm font-medium text-ink">Ready to withdraw</p>
-            <p className="tnum mt-0.5 font-mono text-xl text-ink">{formatUsdt(stats.refundable)} USDT</p>
+      {stats.refundable > 0n ? (
+        <div className="card mt-4 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="label">Ready to withdraw</p>
+            <p className="tnum mt-2 font-mono text-2xl text-ink">
+              {formatUsdt(stats.refundable)} USDT
+            </p>
           </div>
-          <p className="text-xs leading-relaxed text-ink/60">
+          <p className="max-w-md text-[13px] leading-relaxed text-secondary">
             Open the circle below and copy the withdraw request. Money is always pulled by you.
           </p>
         </div>
-      )}
+      ) : null}
 
-      <div className="mt-8 flex items-end justify-between gap-3">
-        <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">Seats</h2>
-        <p className="text-xs text-ink/35">Newest first</p>
+      <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <h2>Seats</h2>
+        <p className="text-[13px] text-secondary">Newest first</p>
       </div>
 
       {isLoading ? (
-        <div className="mt-4 space-y-3">
-          {[0, 1, 2].map((key) => (
-            <div key={key} className="h-24 animate-pulse rounded-2xl bg-ink/[0.05]" />
-          ))}
-        </div>
+        <p className="card mt-6 p-6 text-[13px] text-secondary">Reading seats from the chain.</p>
       ) : isError ? (
-        <div className="mt-4 rounded-2xl border border-clay/30 bg-clay/[0.06] p-5 text-sm text-ink/65">
+        <p className="mt-6 border border-clay bg-cream p-5 text-[13px] leading-relaxed text-clay">
           Could not read the contract right now. Check the RPC and try again.
-        </div>
+        </p>
       ) : entries.length === 0 ? (
-        <div className="dot-field-fine mt-4 rounded-card border border-dashed border-ink/15 bg-white/30 px-6 py-14 text-center">
-          <div className="mx-auto max-w-sm text-ink">
-            <p className="font-display text-xl font-semibold">No seats in this record.</p>
-            <p className="mt-2 text-sm leading-relaxed text-ink/55">
-              This wallet has not joined a circle on this contract yet.
-            </p>
-            <Link
-              href="/pools"
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-marigold px-5 py-2.5 text-sm font-semibold text-ink"
-            >
-              Browse circles <ArrowRight />
-            </Link>
-          </div>
+        <div className="card mt-6 p-8 text-center sm:p-12">
+          <p className="font-display text-2xl text-ink">No seats in this record.</p>
+          <p className="mx-auto mt-3 max-w-md text-[17px] leading-relaxed text-secondary">
+            This wallet has not joined a circle on this contract yet.
+          </p>
+          <ButtonLink href="/pools" className="mt-6">
+            Browse circles <ArrowRight />
+          </ButtonLink>
         </div>
       ) : (
-        <ol className="mt-4 space-y-3">
+        <ol className="mt-6 space-y-4">
           {entries.map((entry) => {
             const status = circleStatus(entry.view, now || Math.floor(Date.now() / 1000));
             const net = entry.member.received - entry.member.deposited;
@@ -106,65 +98,62 @@ export function ProfileView({ address }: { address: Address }) {
             const showCredit = settled && entry.member.credit > 0n;
             const showNet = settled && !showCredit && net !== 0n;
             return (
-              <li key={entry.id}>
+              <li key={entry.id} className="min-w-0">
                 <Link
                   href={`/pools/${entry.id}`}
-                  className="group flex flex-col gap-4 rounded-2xl border border-ink/[0.09] bg-white/45 p-4 transition hover:border-ink/20 hover:bg-white/70 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                  className="card group flex flex-col gap-4 p-4 transition-colors hover:border-ink/30 sm:p-5 lg:flex-row lg:items-center lg:justify-between"
                 >
                   <div className="flex min-w-0 items-center gap-4">
                     <span
                       className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-mono text-sm ${
                         entry.member.defaulted
-                          ? "border border-clay/40 bg-clay/15 text-clay"
+                          ? "border border-clay bg-cream text-clay"
                           : entry.member.paid
-                            ? "bg-ink text-cream"
-                            : "border border-ink/20 bg-cream text-ink/60"
+                            ? "bg-moss text-cream"
+                            : "border border-line bg-cream text-secondary"
                       }`}
                     >
-                      {entry.member.slot}
+                      <span className="tnum">{entry.member.slot}</span>
                     </span>
                     <div className="min-w-0">
                       <p className="flex flex-wrap items-center gap-2">
-                        <span className="font-display text-lg font-semibold tracking-[-0.01em]">
-                          Circle #{entry.id}
-                        </span>
+                        <span className="font-display text-xl text-ink">Circle #{entry.id}</span>
                         <span
-                          className={`rounded-full border px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] ${CHIP[status]}`}
+                          className={`inline-flex min-h-6 items-center rounded-full border border-line px-2 py-0.5 text-[13px] font-semibold uppercase tracking-[0.08em] ${STATUS_TONE[status]}`}
                         >
                           {STATUS_LABEL[status]}
                         </span>
-                        {entry.member.defaulted && (
-                          <span className="rounded-full bg-clay/[0.12] px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-clay">
+                        {entry.member.defaulted ? (
+                          <span className="inline-flex min-h-6 items-center rounded-full border border-clay px-2 py-0.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-clay">
                             Defaulted
                           </span>
-                        )}
+                        ) : null}
                       </p>
-                      <p className="mt-0.5 text-xs text-ink/45">
-                        Seat {entry.member.slot} · {formatUsdt(entry.view.contribution)} USDT each round ·{" "}
-                        {entry.view.slots} seats
+                      <p className="mt-1 text-[13px] leading-relaxed text-secondary">
+                        Seat {entry.member.slot} · {formatUsdt(entry.view.contribution)} USDT each
+                        round · {entry.view.slots} seats
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-end justify-between gap-6 sm:justify-end">
-                    <div className="text-left sm:text-right">
-                      <p className="text-[0.6rem] uppercase tracking-[0.1em] text-ink/30">Paid in / out</p>
-                      <p className="tnum font-mono text-xs text-ink/65">
+                  <div className="flex items-end justify-between gap-6 lg:justify-end">
+                    <div className="min-w-0 lg:text-right">
+                      <p className="label">Paid in / out</p>
+                      <p className="tnum mt-1 font-mono text-[13px] text-ink">
                         {formatUsdt(entry.member.deposited)} / {formatUsdt(entry.member.received)}
                       </p>
-                      {showCredit && (
-                        <p className="tnum mt-0.5 font-mono text-[0.68rem] text-marigold">
+                      {showCredit ? (
+                        <p className="tnum mt-1 font-mono text-[13px] text-ink">
                           {formatUsdt(entry.member.credit)} to withdraw
                         </p>
-                      )}
-                      {showNet && (
-                        <p className="tnum mt-0.5 font-mono text-[0.68rem] text-ink/35">
-                          {net > 0n ? "+" : ""}
-                          {formatUsdt(net)} net
+                      ) : null}
+                      {showNet ? (
+                        <p className="tnum mt-1 font-mono text-[13px] text-secondary">
+                          {netLabel(net)} net
                         </p>
-                      )}
+                      ) : null}
                     </div>
-                    <ArrowUpRight className="mb-1 h-4 w-4 shrink-0 text-ink/30 transition group-hover:text-ink" />
+                    <ArrowUpRight className="mb-1 h-4 w-4 shrink-0 text-secondary transition-colors group-hover:text-ink" />
                   </div>
                 </Link>
               </li>
