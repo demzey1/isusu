@@ -322,6 +322,10 @@ contract Isusu is ReentrancyGuard {
 
         uint256 amount = m.owed;
         m.owed = 0;
+        // A deferred pot that was actually paid out is no longer outstanding.
+        // Count it as received, otherwise the end-of-circle distribution sees
+        // a deficit and tops the member up a second time from the pool.
+        m.received += amount;
 
         if (c.finished) {
             amount += m.credit;
