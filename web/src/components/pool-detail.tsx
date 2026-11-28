@@ -3,22 +3,28 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
+import { ButtonLink } from "@/components/button";
 import { CirclePanel } from "@/components/circle-panel";
 import { Countdown } from "@/components/countdown";
-import { ArrowRight, Clock } from "@/components/icons";
+import { ArrowRight } from "@/components/icons";
 import { RingLegend, SeatRing } from "@/components/seat-ring";
 import { UsdtLogo } from "@/components/usdt-logo";
 import { ISUSU_ADDRESS } from "@/lib/config";
 import { formatDate, formatDuration, formatUsdt, shortAddress } from "@/lib/format";
 import { useCircleDetail, useNow } from "@/lib/hooks";
-import { circleStatus, STATUS_LABEL, type Seat } from "@/lib/types";
+import {
+  circleStatus,
+  STATUS_LABEL,
+  type CircleStatus,
+  type Seat,
+} from "@/lib/types";
 
-const CHIP: Record<string, string> = {
-  open: "border-marigold/40 bg-marigold/15 text-ink",
-  active: "border-ink/15 bg-ink/[0.05] text-ink/70",
-  finished: "border-ink/15 bg-ink/[0.05] text-ink/55",
-  cancelled: "border-clay/25 bg-clay/[0.08] text-clay",
-  expired: "border-clay/25 bg-clay/[0.08] text-clay",
+const STATUS_TONE: Record<CircleStatus, string> = {
+  open: "text-ink",
+  expired: "text-clay",
+  active: "text-ink",
+  finished: "text-secondary",
+  cancelled: "text-clay",
 };
 
 export function PoolDetail({ id }: { id: number }) {
@@ -47,13 +53,9 @@ export function PoolDetail({ id }: { id: number }) {
 
   if (query.isLoading) {
     return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="h-4 w-28 animate-pulse rounded bg-ink/10" />
-        <div className="mt-4 h-12 w-2/3 animate-pulse rounded bg-ink/10" />
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
-          <div className="aspect-square animate-pulse rounded-card bg-ink/[0.06]" />
-          <div className="h-80 animate-pulse rounded-card bg-ink/[0.06]" />
-        </div>
+      <div className="container-shell section-shell">
+        <p className="label">Circle {id}</p>
+        <p className="mt-3 text-base text-secondary">Reading the circle from the chain.</p>
       </div>
     );
   }
@@ -64,49 +66,80 @@ export function PoolDetail({ id }: { id: number }) {
 
   const { view, seats } = detail;
   const seatStatus = (seat: Seat) => {
-    if (!seat.owner) return { label: "Open", tone: "text-ink/35" };
+    if (!seat.owner) return { label: "Open", tone: "text-secondary" };
     if (seat.member?.defaulted) return { label: "Defaulted", tone: "text-clay" };
     if (view.cancelled) {
       return seat.member && seat.member.credit > 0n
-        ? { label: "Refund ready", tone: "text-marigold" }
-        : { label: "Refunded", tone: "text-ink/45" };
+        ? { label: "Refund ready", tone: "text-ink" }
+        : { label: "Refunded", tone: "text-secondary" };
     }
-    if (view.finished) return { label: "Finished", tone: "text-ink/45" };
-    if (view.round === 0) return { label: "Seat held", tone: "text-ink/50" };
+    if (view.finished) return { label: "Finished", tone: "text-secondary" };
+    if (view.round === 0) return { label: "Seat held", tone: "text-secondary" };
     if (seat.member?.paid) return { label: "Paid this round", tone: "text-moss" };
     if (now > Number(view.deadline)) return { label: "Late", tone: "text-clay" };
-    return { label: "Not paid yet", tone: "text-ink/50" };
+    return { label: "Not paid yet", tone: "text-secondary" };
   };
 
   const open = status === "open";
+  const currentStatus = status ?? "open";
+
+  const facts = [
+    {
+      label: "Pot",
+      value: `${formatUsdt(view.contribution * BigInt(view.slots))} USDT`,
+      mono: true,
+    },
+    { label: "Seats", value: `${view.joined} / ${view.slots}`, mono: true },
+    { label: "Every", value: formatDuration(Number(view.roundDuration)), mono: false },
+    {
+      label:
+        currentStatus === "open"
+          ? "Join closes"
+          : currentStatus === "expired"
+            ? "Join closed"
+            : currentStatus === "cancelled"
+              ? "Cancelled"
+              : currentStatus === "finished"
+                ? "Finished"
+                : "Round ends",
+      value:
+        currentStatus === "open" || currentStatus === "expired"
+          ? formatDate(view.joinDeadline)
+          : currentStatus === "cancelled"
+            ? "Full refunds"
+            : currentStatus === "finished"
+              ? "-"
+              : formatDate(view.deadline),
+      mono: false,
+    },
+  ];
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <Link
-        href="/pools"
-        className="inline-flex items-center gap-1.5 text-sm text-ink/45 transition hover:text-ink"
-      >
+    <div className="container-shell section-shell">
+      <ButtonLink href="/pools" variant="ghost" className="-ml-2">
         <ArrowRight className="h-4 w-4 rotate-180" /> All circles
-      </Link>
+      </ButtonLink>
 
-      <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
+      <div className="mt-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
             <span
-              className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.12em] ${CHIP[status ?? "open"]}`}
+              className={`inline-flex min-h-8 items-center rounded-full border border-line px-3 py-1 text-[13px] font-semibold uppercase tracking-[0.08em] ${STATUS_TONE[currentStatus]}`}
             >
-              {STATUS_LABEL[status ?? "open"]}
+              {STATUS_LABEL[currentStatus]}
             </span>
-            <span className="text-xs text-ink/35">Circle #{id}</span>
+            <p className="label">Circle {id}</p>
           </div>
-          <h1 className="mt-3 font-display text-[clamp(2.1rem,4.5vw,3.4rem)] font-semibold leading-[1.0] tracking-[-0.04em]">
+          <h1 className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="inline-flex items-baseline gap-2">
-              <UsdtLogo size={26} className="translate-y-[3px]" />
-              <span className="tnum font-mono text-[0.82em] font-medium">{formatUsdt(view.contribution)}</span>
+              <UsdtLogo size={32} className="shrink-0" />
+              <span className="tnum font-mono text-[0.8em] font-normal">
+                {formatUsdt(view.contribution)}
+              </span>
             </span>
-            <span className="ml-2 text-ink/45">each round</span>
+            <span className="text-secondary">each round</span>
           </h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink/55">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-secondary">
             {open
               ? `${view.joined} of ${view.slots} seats taken. Join by ${formatDate(view.joinDeadline)}.`
               : view.cancelled
@@ -118,56 +151,30 @@ export function PoolDetail({ id }: { id: number }) {
                     : `Round ${view.round} of ${view.slots}. ${paidCount} of ${view.active} seats have paid.`}
           </p>
         </div>
-
-        <Link
-          href="/pools/create"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ink/15 px-4 py-2.5 text-sm font-medium text-ink/70 transition hover:border-ink/30 hover:text-ink"
-        >
+        <ButtonLink href="/pools/create" variant="ghost" className="shrink-0">
           Open your own <ArrowRight />
-        </Link>
+        </ButtonLink>
       </div>
 
-      <dl className="mt-7 grid grid-cols-2 gap-x-4 gap-y-4 border-y border-ink/[0.08] py-4 sm:grid-cols-4">
-        {[
-          { label: "Pot", value: `${formatUsdt(view.contribution * BigInt(view.slots))} USDT` },
-          { label: "Seats", value: `${view.joined} / ${view.slots}` },
-          { label: "Every", value: formatDuration(Number(view.roundDuration)) },
-          {
-            label:
-              status === "open"
-                ? "Join closes"
-                : status === "expired"
-                  ? "Join closed"
-                  : status === "cancelled"
-                    ? "Cancelled"
-                    : status === "finished"
-                      ? "Finished"
-                      : "Round ends",
-            value:
-              status === "open" || status === "expired"
-                ? formatDate(view.joinDeadline)
-                : status === "cancelled"
-                  ? "Full refunds"
-                  : status === "finished"
-                    ? "-"
-                    : formatDate(view.deadline),
-          },
-        ].map((fact) => (
-          <div key={fact.label}>
-            <dt className="text-[0.65rem] uppercase tracking-[0.12em] text-ink/35">{fact.label}</dt>
-            <dd className="mt-0.5 text-sm font-medium text-ink/80">{fact.value}</dd>
+      <dl className="mt-8 grid grid-cols-1 gap-5 border-y border-line py-6 lg:grid-cols-4">
+        {facts.map((fact) => (
+          <div key={fact.label} className="min-w-0">
+            <dt className="label">{fact.label}</dt>
+            <dd
+              className={`mt-2 text-[15px] text-ink ${fact.mono ? "tnum font-mono" : ""}`}
+            >
+              {fact.value}
+            </dd>
           </div>
         ))}
       </dl>
 
-      <div className="mt-7 grid gap-6 lg:grid-cols-[1.04fr_0.96fr] lg:items-start">
-        <section className="rounded-card border border-ink/[0.1] bg-white/45 p-5 sm:p-7">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-ink/40">
-                The circle
-              </p>
-              <p className="mt-1 text-sm text-ink/55">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start">
+        <section className="card min-w-0 p-5 sm:p-7">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0">
+              <p className="label">The circle</p>
+              <p className="mt-2 text-[13px] leading-relaxed text-secondary">
                 {open
                   ? "Tap an open seat to see its cost."
                   : view.cancelled
@@ -179,15 +186,14 @@ export function PoolDetail({ id }: { id: number }) {
                         : "The marigold seat takes this round's pot."}
               </p>
             </div>
-            {open && (
-              <span className="flex items-center gap-1.5 rounded-full bg-marigold/15 px-3 py-1 text-xs text-ink/70">
-                <Clock className="h-3.5 w-3.5" />
+            {open ? (
+              <p className="tnum font-mono text-[13px] text-ink">
                 <Countdown target={view.joinDeadline} now={now} doneLabel="Closed" />
-              </span>
-            )}
+              </p>
+            ) : null}
           </div>
 
-          <div className="mt-4">
+          <div className="mt-6">
             <SeatRing
               detail={detail}
               now={now}
@@ -196,47 +202,53 @@ export function PoolDetail({ id }: { id: number }) {
             />
           </div>
 
-          <RingLegend className="mt-5 justify-center" />
+          <RingLegend className="mt-6 justify-center" />
 
-          {view.finished && !view.cancelled && (
-            <p className="mt-4 rounded-xl bg-ink/[0.04] p-3 text-xs leading-relaxed text-ink/55">
+          {view.finished && !view.cancelled ? (
+            <p className="mt-5 rounded-xl border border-line p-3 text-[13px] leading-relaxed text-secondary">
               Payouts went out as each round settled. No claim step.
             </p>
-          )}
-          {view.cancelled && (
-            <p className="mt-4 rounded-xl bg-clay/[0.07] p-3 text-xs leading-relaxed text-clay">
+          ) : null}
+          {view.cancelled ? (
+            <p className="mt-5 rounded-xl border border-line p-3 text-[13px] leading-relaxed text-clay">
               Cancelled after the join deadline. Members withdraw their own refunds.
             </p>
-          )}
-          {view.pool > 0n && !view.finished && (
-            <p className="mt-4 rounded-xl bg-ink/[0.035] p-3 text-xs leading-relaxed text-ink/55">
+          ) : null}
+          {view.pool > 0n && !view.finished ? (
+            <p className="mt-5 rounded-xl border border-line p-3 text-[13px] leading-relaxed text-secondary">
               <span className="tnum font-mono">{formatUsdt(view.pool)} USDT</span> is held for
               compensation after a default. Any surplus returns to members at the end.
             </p>
-          )}
+          ) : null}
 
-          <div className="mt-5 flex flex-col gap-1 border-t border-ink/[0.08] pt-4 text-xs text-ink/40">
+          <div className="mt-6 border-t border-line pt-5 text-[13px] leading-relaxed text-secondary">
             <p>
-              Opened by <span className="font-mono text-ink/60">{shortAddress(view.creator)}</span>
+              Opened by{" "}
+              <Link
+                href={`/profile/${view.creator}`}
+                className="font-mono text-ink underline underline-offset-4"
+              >
+                {shortAddress(view.creator)}
+              </Link>
               {" · "}
               Join deadline {formatDate(view.joinDeadline)}
             </p>
-            <p className="break-anywhere font-mono text-[0.62rem] text-ink/25">
+            <p className="scroll-box mt-2 whitespace-nowrap font-mono text-[13px]">
               Contract {ISUSU_ADDRESS} · Circle {id}
             </p>
           </div>
         </section>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-6">
           <CirclePanel
             detail={detail}
             now={now}
             selected={selected}
             onSelect={setSelected}
           />
-          <p className="text-xs leading-relaxed text-ink/45">
+          <p className="text-[13px] leading-relaxed text-secondary">
             Actions happen through your agent.{" "}
-            <Link href="/rules" className="font-medium text-ink underline underline-offset-2">
+            <Link href="/rules" className="text-ink underline underline-offset-4">
               Read the rules
             </Link>
             .
@@ -244,60 +256,62 @@ export function PoolDetail({ id }: { id: number }) {
         </div>
       </div>
 
-      <section className="mt-10">
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-ink/40">
-              Seats
-            </p>
-            <h2 className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em]">
-              Who is in this circle
-            </h2>
+      <section className="mt-12">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <p className="label">Seats</p>
+            <h2 className="mt-2">Who is in this circle</h2>
           </div>
-          <p className="text-xs text-ink/35">Straight from the contract</p>
+          <p className="text-[13px] text-secondary">Straight from the contract</p>
         </div>
 
-        <ol className="mt-4 divide-y divide-ink/[0.08] overflow-hidden rounded-card border border-ink/[0.1] bg-white/45">
+        <ol className="card mt-5 divide-y divide-line">
           {seats.map((seat) => {
             const state = seatStatus(seat);
             return (
-              <li key={seat.slot} className="flex items-center gap-3 px-4 py-3 sm:gap-5 sm:px-5">
+              <li
+                key={seat.slot}
+                className="grid min-w-0 gap-3 p-4 last:border-b-0 sm:p-5 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-5"
+              >
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-xs ${
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-mono text-[13px] ${
                     seat.owner
                       ? seat.member?.defaulted
-                        ? "border border-clay/40 bg-clay/15 text-clay"
+                        ? "border border-clay bg-cream text-clay"
                         : seat.member?.paid && !view.finished
                           ? "bg-moss text-cream"
                           : "bg-ink text-cream"
-                      : "border-2 border-dashed border-ink/20 text-ink/30"
+                      : "border-2 border-dashed border-line text-secondary"
                   }`}
                 >
-                  {seat.slot}
+                  <span className="tnum">{seat.slot}</span>
                 </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm text-ink/80">
+                <div className="min-w-0">
+                  <p className="break-anywhere text-[13px] text-ink">
                     {seat.owner ? (
                       <Link
                         href={`/profile/${seat.owner}`}
-                        className="font-mono text-[0.8rem] underline-offset-2 hover:underline"
+                        className="font-mono underline underline-offset-4"
                       >
                         {shortAddress(seat.owner)}
                       </Link>
                     ) : (
-                      <span className="text-ink/35">Open seat</span>
+                      <span className="text-secondary">Open seat</span>
                     )}
                   </p>
-                  <p className={`mt-0.5 text-xs ${state.tone}`}>
+                  <p className={`mt-1 text-[13px] leading-relaxed ${state.tone}`}>
                     {state.label}
-                    {seat.member && !view.finished && seat.member.slot === view.round && !view.cancelled
+                    {seat.member &&
+                    !view.finished &&
+                    seat.member.slot === view.round &&
+                    !view.cancelled
                       ? " · takes this round's pot"
                       : ""}
                   </p>
                 </div>
-                <div className="text-right">
-                  <p className="text-[0.6rem] uppercase tracking-[0.1em] text-ink/30">Payout</p>
-                  <p className="tnum font-mono text-xs text-ink/65">
+                <div className="min-w-0 lg:text-right">
+                  <p className="label">Payout</p>
+                  <p className="tnum mt-1 font-mono text-[13px] text-ink">
                     R{seat.slot} · {formatUsdt(view.contribution * BigInt(view.slots))}
                   </p>
                 </div>
@@ -312,20 +326,15 @@ export function PoolDetail({ id }: { id: number }) {
 
 function NotFound() {
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-20 text-center sm:px-6">
-      <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-clay">Not found</p>
-      <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.03em]">
-        This circle does not exist.
-      </h1>
-      <p className="mt-3 text-sm leading-relaxed text-ink/55">
+    <div className="container-shell section-shell">
+      <p className="label text-clay">Not found</p>
+      <h1 className="mt-3">This circle does not exist.</h1>
+      <p className="mt-4 max-w-xl text-base leading-relaxed text-secondary">
         The contract has no circle with that number.
       </p>
-      <Link
-        href="/pools"
-        className="mt-6 inline-flex items-center gap-2 rounded-full bg-marigold px-5 py-3 text-sm font-semibold text-ink"
-      >
+      <ButtonLink href="/pools" className="mt-8">
         Browse circles <ArrowRight />
-      </Link>
+      </ButtonLink>
     </div>
   );
 }

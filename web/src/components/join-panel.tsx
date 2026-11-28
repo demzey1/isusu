@@ -10,7 +10,6 @@ import type { CircleDetail } from "@/lib/types";
 
 import { useAgenticWallet } from "./agentic-wallet";
 import { AgentActions } from "./agent-actions";
-import { Info } from "./icons";
 import { UsdtLogo } from "./usdt-logo";
 
 export function JoinPanel({
@@ -45,26 +44,20 @@ export function JoinPanel({
   );
 
   return (
-    <div className="rounded-card border border-ink/[0.1] bg-white/55 p-5 shadow-[0_18px_40px_-34px_rgba(20,17,15,0.5)] sm:p-6">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-ink/40">
-            Open seats
-          </p>
-          <h2 className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em]">
-            Choose your seat
-          </h2>
+    <div className="card min-w-0 p-5 sm:p-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="label">Open seats</p>
+          <h2 className="mt-2">Choose your seat</h2>
         </div>
-        <span className="tnum rounded-full bg-marigold/20 px-3 py-1 font-mono text-sm text-ink">
-          {seatsLeft} left
-        </span>
+        <span className="tnum font-mono text-[13px] text-secondary">{seatsLeft} left</span>
       </div>
 
-      <p className="mt-2 text-sm leading-relaxed text-ink/55">
+      <p className="mt-3 text-[13px] leading-relaxed text-secondary">
         Seat 1 is paid first. Later seats pay less collateral and wait longer.
       </p>
 
-      <div className="mt-5 grid grid-cols-5 gap-1.5">
+      <div className="mt-6 grid grid-cols-5 gap-2">
         {seats.map((seat) => {
           const taken = Boolean(seat.owner);
           const isSelected = slot === seat.slot;
@@ -75,18 +68,16 @@ export function JoinPanel({
               disabled={taken}
               onClick={() => onSelect(seat.slot)}
               aria-pressed={isSelected}
-              className={`rounded-xl border px-1 py-2 text-center transition ${
+              className={`flex h-12 min-w-0 flex-col items-center justify-center rounded-xl border transition-colors ${
                 taken
-                  ? "cursor-not-allowed border-ink/[0.07] bg-ink/[0.03] text-ink/25"
+                  ? "cursor-not-allowed border-line bg-cream text-secondary"
                   : isSelected
-                    ? "border-marigold bg-marigold text-ink shadow-[0_6px_18px_-10px_rgba(20,17,15,0.6)]"
-                    : "border-ink/15 bg-cream text-ink/70 hover:border-marigold hover:text-ink"
+                    ? "border-marigold bg-marigold text-ink"
+                    : "border-line bg-cream text-ink hover:border-marigold"
               }`}
             >
-              <span className="block text-[0.6rem] uppercase tracking-[0.08em] opacity-60">
-                {taken ? "taken" : "seat"}
-              </span>
-              <span className="tnum block font-mono text-base leading-tight">{seat.slot}</span>
+              <span className="label">{taken ? "Taken" : "Seat"}</span>
+              <span className="tnum font-mono text-base leading-tight">{seat.slot}</span>
             </button>
           );
         })}
@@ -94,34 +85,32 @@ export function JoinPanel({
 
       {slot > 0 ? (
         <>
-          <div className="mt-5 rounded-2xl border border-ink/10 bg-cream/70 p-4">
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="text-sm text-ink/60">Due today</span>
-              <span className="flex items-baseline gap-1 text-ink">
-                <UsdtLogo size={14} />
-                <span className="tnum font-mono text-2xl font-medium leading-none">
-                  {formatUsdt(cost)}
-                </span>
+          <div className="mt-6 rounded-xl border border-line p-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <span className="text-[13px] text-secondary">Due today</span>
+              <span className="flex items-baseline gap-2 text-ink">
+                <UsdtLogo size={16} className="shrink-0" />
+                <span className="tnum font-mono text-2xl leading-none">{formatUsdt(cost)}</span>
               </span>
             </div>
-            <dl className="mt-3 space-y-2 border-t border-ink/10 pt-3 text-[0.82rem]">
+            <dl className="mt-5 space-y-3 border-t border-line pt-4 text-[13px]">
               <div className="flex justify-between gap-3">
-                <dt className="text-ink/50">Round 1</dt>
-                <dd className="tnum font-mono text-ink/80">{formatUsdt(view.contribution)} USDT</dd>
+                <dt className="text-secondary">Round 1</dt>
+                <dd className="tnum font-mono text-ink">{formatUsdt(view.contribution)} USDT</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-ink/50">
+                <dt className="text-secondary">
                   Collateral ({view.slots - slot} {view.slots - slot === 1 ? "round" : "rounds"})
                 </dt>
-                <dd className="tnum font-mono text-ink/80">{formatUsdt(collateral)} USDT</dd>
+                <dd className="tnum font-mono text-ink">{formatUsdt(collateral)} USDT</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-ink/50">You receive</dt>
+                <dt className="text-secondary">You receive</dt>
                 <dd className="tnum font-mono text-ink">{formatUsdt(payout)} USDT</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-ink/50">When</dt>
-                <dd className="text-right text-ink/80">
+                <dt className="text-secondary">When</dt>
+                <dd className="text-right text-ink">
                   {slot === 1
                     ? "When the circle fills"
                     : `About ${formatDuration(payoutDelaySeconds(view, slot))} after it fills`}
@@ -130,17 +119,16 @@ export function JoinPanel({
             </dl>
           </div>
 
-          <div className="mt-4">
+          <div className="mt-6">
             <AgentActions steps={steps} amountLabel={`${formatUsdt(cost)} USDT`} />
           </div>
 
-          <p className="mt-3 text-xs leading-relaxed text-ink/40">
+          <p className="mt-4 text-[13px] leading-relaxed text-secondary">
             Seats are final once the circle fills. If it never fills, cancel and withdraw everything.
           </p>
         </>
       ) : (
-        <p className="mt-4 flex items-start gap-2 rounded-xl bg-ink/[0.035] p-3 text-xs leading-relaxed text-ink/55">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <p className="mt-6 rounded-xl border border-line p-4 text-[13px] leading-relaxed text-secondary">
           Pick a seat to see the exact cost and copy the request.
         </p>
       )}
