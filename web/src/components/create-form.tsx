@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { buildCreateSteps } from "@/lib/calldata";
+import { isConfigured } from "@/lib/config";
 import { formatDuration, formatUsdt } from "@/lib/format";
 
 import { AgentActions } from "./agent-actions";
@@ -45,15 +46,21 @@ function OptionButton({
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={`inline-flex h-12 shrink-0 items-center justify-between gap-3 whitespace-nowrap rounded-xl border px-4 text-left transition-colors ${
+      className={`flex h-12 w-full min-w-0 items-center justify-between gap-3 rounded-xl border px-4 text-left transition-colors ${
         selected
           ? "border-marigold bg-marigold text-ink"
           : "border-line bg-cream text-ink hover:border-ink/30"
       }`}
     >
-      <span className="font-mono text-[15px] font-medium">{label}</span>
+      <span className="shrink-0 whitespace-nowrap font-mono text-[15px] font-medium">{label}</span>
       {hint ? (
-        <span className={`text-[13px] ${selected ? "text-ink/70" : "text-secondary"}`}>{hint}</span>
+        <span
+          className={`min-w-0 text-right text-[13px] leading-tight ${
+            selected ? "text-ink/70" : "text-secondary"
+          }`}
+        >
+          {hint}
+        </span>
       ) : null}
     </button>
   );
@@ -75,11 +82,13 @@ export function CreateForm() {
 
   const steps = useMemo(
     () =>
-      buildCreateSteps({
-        contribution,
-        roundSeconds: roundDays * 86400,
-        joinSeconds: joinDays * 86400,
-      }),
+      isConfigured
+        ? buildCreateSteps({
+            contribution,
+            roundSeconds: roundDays * 86400,
+            joinSeconds: joinDays * 86400,
+          })
+        : [],
     [contribution, joinDays, roundDays],
   );
 
@@ -92,7 +101,7 @@ export function CreateForm() {
 
         <fieldset className="mt-8 min-w-0">
           <legend className="label">1 · Each person pays</legend>
-          <div className="scroll-box mt-3 flex gap-2 pb-2">
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {CONTRIBUTIONS.map((option) => (
               <OptionButton
                 key={option.amount.toString()}
@@ -110,7 +119,7 @@ export function CreateForm() {
 
         <fieldset className="mt-8 min-w-0">
           <legend className="label">2 · How often</legend>
-          <div className="scroll-box mt-3 flex gap-2 pb-2">
+          <div className="mt-3 grid gap-2">
             {ROUND_OPTIONS.map((option) => (
               <OptionButton
                 key={option.days}
@@ -125,7 +134,7 @@ export function CreateForm() {
 
         <fieldset className="mt-8 min-w-0">
           <legend className="label">3 · Time to fill</legend>
-          <div className="scroll-box mt-3 flex gap-2 pb-2">
+          <div className="mt-3 grid grid-cols-3 gap-2">
             {JOIN_OPTIONS.map((option) => (
               <OptionButton
                 key={option.days}
@@ -191,7 +200,17 @@ export function CreateForm() {
           </ul>
         </aside>
 
-        <AgentActions steps={steps} amountLabel="No USDT. Network fee only." />
+        {isConfigured ? (
+          <AgentActions steps={steps} amountLabel="No USDT. Network fee only." />
+        ) : (
+          <aside className="card min-w-0 p-5 sm:p-6">
+            <p className="label">Not open yet</p>
+            <p className="mt-3 font-display text-2xl text-ink">No contract is configured.</p>
+            <p className="mt-2 text-[17px] leading-relaxed text-secondary">
+              This build has no Isusu contract address, so a circle cannot be opened here yet.
+            </p>
+          </aside>
+        )}
       </div>
     </div>
   );

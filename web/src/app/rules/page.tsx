@@ -182,7 +182,7 @@ export default function RulesPage() {
                 href={`https://bscscan.com/address/${ISUSU_ADDRESS}`}
                 target="_blank"
                 rel="noreferrer"
-                className="scroll-box mt-2 block whitespace-nowrap font-mono text-[13px] text-ink underline underline-offset-4 hover:text-secondary"
+                className="scroll-box break-anywhere mt-2 block font-mono text-[13px] leading-relaxed text-ink underline underline-offset-4 hover:text-secondary"
               >
                 {ISUSU_ADDRESS}
               </a>
