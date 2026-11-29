@@ -32,13 +32,13 @@ export function CountdownBlocks({
   doneLabel?: string;
 }) {
   if (!now) {
-    return <p className="text-[13px] text-secondary">-</p>;
+    return <p className="text-[14px] text-secondary">-</p>;
   }
   const at = Number(target);
   const { diff, days, hours, minutes, seconds, done } = countdown(at, now);
 
   if (done) {
-    return <p className="text-[13px] font-medium text-clay">{doneLabel}</p>;
+    return <p className="text-[14px] font-medium text-clay">{doneLabel}</p>;
   }
 
   const parts =
@@ -62,7 +62,7 @@ export function CountdownBlocks({
             <span className="tnum block font-mono text-2xl leading-none text-ink sm:text-3xl">
               {part.value}
             </span>
-            <span className="mt-1 block text-[13px] uppercase tracking-[0.08em] text-secondary">
+            <span className="mt-1 block text-[14px] uppercase tracking-[0.08em] text-secondary">
               {part.label}
             </span>
           </div>

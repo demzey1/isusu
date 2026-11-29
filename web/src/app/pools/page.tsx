@@ -131,7 +131,7 @@ export default function PoolsPage() {
             href={`https://bscscan.com/address/${ISUSU_ADDRESS}`}
             target="_blank"
             rel="noreferrer"
-            className="scroll-box mt-2 inline-block max-w-full font-mono text-[13px] text-secondary underline underline-offset-4 hover:text-ink"
+            className="scroll-box mt-2 inline-block max-w-full font-mono text-[14px] text-secondary underline underline-offset-4 hover:text-ink"
           >
             {ISUSU_ADDRESS}
           </a>

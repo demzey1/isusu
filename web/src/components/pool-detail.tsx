@@ -124,7 +124,7 @@ export function PoolDetail({ id }: { id: number }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <span
-              className={`inline-flex min-h-8 items-center rounded-full border border-line px-3 py-1 text-[13px] font-semibold uppercase tracking-[0.08em] ${STATUS_TONE[currentStatus]}`}
+              className={`inline-flex min-h-8 items-center rounded-full border border-line px-3 py-1 text-[14px] font-semibold uppercase tracking-[0.08em] ${STATUS_TONE[currentStatus]}`}
             >
               {STATUS_LABEL[currentStatus]}
             </span>
@@ -174,7 +174,7 @@ export function PoolDetail({ id }: { id: number }) {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
               <p className="label">The circle</p>
-              <p className="mt-2 text-[13px] leading-relaxed text-secondary">
+              <p className="mt-2 text-[14px] leading-relaxed text-secondary">
                 {open
                   ? "Tap an open seat to see its cost."
                   : view.cancelled
@@ -187,7 +187,7 @@ export function PoolDetail({ id }: { id: number }) {
               </p>
             </div>
             {open ? (
-              <p className="tnum font-mono text-[13px] text-ink">
+              <p className="tnum font-mono text-[14px] text-ink">
                 <Countdown target={view.joinDeadline} now={now} doneLabel="Closed" />
               </p>
             ) : null}
@@ -205,23 +205,23 @@ export function PoolDetail({ id }: { id: number }) {
           <RingLegend className="mt-6 justify-center" />
 
           {view.finished && !view.cancelled ? (
-            <p className="mt-5 rounded-xl border border-line p-3 text-[13px] leading-relaxed text-secondary">
+            <p className="mt-5 rounded-xl border border-line p-3 text-[14px] leading-relaxed text-secondary">
               Payouts went out as each round settled. No claim step.
             </p>
           ) : null}
           {view.cancelled ? (
-            <p className="mt-5 rounded-xl border border-line p-3 text-[13px] leading-relaxed text-clay">
+            <p className="mt-5 rounded-xl border border-line p-3 text-[14px] leading-relaxed text-clay">
               Cancelled after the join deadline. Members withdraw their own refunds.
             </p>
           ) : null}
           {view.pool > 0n && !view.finished ? (
-            <p className="mt-5 rounded-xl border border-line p-3 text-[13px] leading-relaxed text-secondary">
+            <p className="mt-5 rounded-xl border border-line p-3 text-[14px] leading-relaxed text-secondary">
               <span className="tnum font-mono">{formatUsdt(view.pool)} USDT</span> is held for
               compensation after a default. Any surplus returns to members at the end.
             </p>
           ) : null}
 
-          <div className="mt-6 border-t border-line pt-5 text-[13px] leading-relaxed text-secondary">
+          <div className="mt-6 border-t border-line pt-5 text-[14px] leading-relaxed text-secondary">
             <p>
               Opened by{" "}
               <Link
@@ -233,7 +233,7 @@ export function PoolDetail({ id }: { id: number }) {
               {" · "}
               Join deadline {formatDate(view.joinDeadline)}
             </p>
-            <p className="scroll-box mt-2 whitespace-nowrap font-mono text-[13px]">
+            <p className="scroll-box mt-2 whitespace-nowrap font-mono text-[14px]">
               Contract {ISUSU_ADDRESS} · Circle {id}
             </p>
           </div>
@@ -246,7 +246,7 @@ export function PoolDetail({ id }: { id: number }) {
             selected={selected}
             onSelect={setSelected}
           />
-          <p className="text-[13px] leading-relaxed text-secondary">
+          <p className="text-[14px] leading-relaxed text-secondary">
             Actions happen through your agent.{" "}
             <Link href="/rules" className="text-ink underline underline-offset-4">
               Read the rules
@@ -262,7 +262,7 @@ export function PoolDetail({ id }: { id: number }) {
             <p className="label">Seats</p>
             <h2 className="mt-2">Who is in this circle</h2>
           </div>
-          <p className="text-[13px] text-secondary">Straight from the contract</p>
+          <p className="text-[14px] text-secondary">Straight from the contract</p>
         </div>
 
         <ol className="card mt-5 divide-y divide-line">
@@ -274,7 +274,7 @@ export function PoolDetail({ id }: { id: number }) {
                 className="grid min-w-0 gap-3 p-4 last:border-b-0 sm:p-5 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-5"
               >
                 <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-mono text-[13px] ${
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-mono text-[14px] ${
                     seat.owner
                       ? seat.member?.defaulted
                         ? "border border-clay bg-cream text-clay"
@@ -287,7 +287,7 @@ export function PoolDetail({ id }: { id: number }) {
                   <span className="tnum">{seat.slot}</span>
                 </span>
                 <div className="min-w-0">
-                  <p className="break-anywhere text-[13px] text-ink">
+                  <p className="break-anywhere text-[14px] text-ink">
                     {seat.owner ? (
                       <Link
                         href={`/profile/${seat.owner}`}
@@ -299,7 +299,7 @@ export function PoolDetail({ id }: { id: number }) {
                       <span className="text-secondary">Open seat</span>
                     )}
                   </p>
-                  <p className={`mt-1 text-[13px] leading-relaxed ${state.tone}`}>
+                  <p className={`mt-1 text-[14px] leading-relaxed ${state.tone}`}>
                     {state.label}
                     {seat.member &&
                     !view.finished &&
@@ -311,7 +311,7 @@ export function PoolDetail({ id }: { id: number }) {
                 </div>
                 <div className="min-w-0 lg:text-right">
                   <p className="label">Payout</p>
-                  <p className="tnum mt-1 font-mono text-[13px] text-ink">
+                  <p className="tnum mt-1 font-mono text-[14px] text-ink">
                     R{seat.slot} · {formatUsdt(view.contribution * BigInt(view.slots))}
                   </p>
                 </div>

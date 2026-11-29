@@ -1,18 +1,21 @@
 import Link from "next/link";
 
 export const btnBase =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-[15px] font-semibold transition-colors duration-200 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold disabled:pointer-events-none disabled:opacity-45";
+  "inline-flex h-12 items-center justify-center gap-2 rounded-[10px] px-6 text-[15px] font-semibold transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text disabled:pointer-events-none disabled:opacity-45";
 
-export const btnPrimary = `${btnBase} bg-marigold text-ink hover:opacity-90`;
+export const btnPrimary = `${btnBase} bg-accent text-[#14110F] hover:bg-[#e09a2c]`;
 
-export const btnGhost = `${btnBase} bg-transparent px-2 text-ink underline underline-offset-4 hover:text-secondary`;
+const linkBase =
+  "inline-flex items-center gap-2 text-[15px] font-medium text-text underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text disabled:pointer-events-none disabled:opacity-45";
 
-export const btnDarkGhost = `${btnBase} bg-transparent px-2 text-cream underline underline-offset-4 hover:text-marigold`;
+export const btnGhost = linkBase;
+export const btnDarkGhost = linkBase;
+export const btnQuiet = `${linkBase} text-muted hover:text-text`;
 
-export const btnQuiet = `${btnBase} bg-transparent px-2 text-secondary underline underline-offset-4 hover:text-ink`;
+export const btnSecondary = `${btnBase} border border-line bg-surface text-text hover:border-text/40 hover:bg-bg`;
 
 export const chip =
-  "inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em]";
+  "inline-flex items-center gap-1.5 rounded-[10px] border border-line px-2.5 py-1 text-[14px] font-medium text-muted";
 
 export function ButtonLink({
   href,
@@ -22,10 +25,17 @@ export function ButtonLink({
 }: {
   href: string;
   children: React.ReactNode;
-  variant?: "primary" | "ghost" | "dark";
+  variant?: "primary" | "ghost" | "dark" | "quiet";
   className?: string;
 }) {
-  const style = variant === "ghost" ? btnGhost : variant === "dark" ? btnDarkGhost : btnPrimary;
+  const style =
+    variant === "ghost"
+      ? btnGhost
+      : variant === "dark"
+        ? btnDarkGhost
+        : variant === "quiet"
+          ? btnQuiet
+          : btnPrimary;
   return (
     <Link href={href} className={`${style} ${className}`}>
       {children}

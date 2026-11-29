@@ -48,8 +48,8 @@ export function SeatRing({
     now > 0;
   const size =
     view.slots > 6
-      ? "h-10 w-10 text-[13px] sm:h-12 sm:w-12"
-      : "h-12 w-12 text-[13px] sm:h-14 sm:w-14 sm:text-sm";
+      ? "h-10 w-10 text-[14px] sm:h-12 sm:w-12"
+      : "h-12 w-12 text-[14px] sm:h-14 sm:w-14 sm:text-sm";
 
   return (
     <div className={`relative mx-auto aspect-square w-full max-w-md ${className}`}>
@@ -72,7 +72,7 @@ export function SeatRing({
         <div className="flex h-[47%] w-[47%] flex-col items-center justify-center rounded-full border border-line bg-cream px-3 text-center">
           {view.cancelled ? (
             <>
-              <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-secondary">
+              <span className="text-[14px] font-semibold uppercase tracking-[0.08em] text-secondary">
                 Cancelled
               </span>
               <span className="mt-1 font-display text-xl leading-tight text-ink sm:text-2xl">
@@ -81,7 +81,7 @@ export function SeatRing({
             </>
           ) : view.finished ? (
             <>
-              <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-secondary">
+              <span className="text-[14px] font-semibold uppercase tracking-[0.08em] text-secondary">
                 Complete
               </span>
               <span className="mt-1 font-display text-xl leading-tight text-ink sm:text-2xl">
@@ -90,7 +90,7 @@ export function SeatRing({
             </>
           ) : started ? (
             <>
-              <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-secondary">
+              <span className="text-[14px] font-semibold uppercase tracking-[0.08em] text-secondary">
                 Round {view.round} of {view.slots}
               </span>
               <span className="mt-2 flex items-baseline justify-center gap-1">
@@ -99,20 +99,20 @@ export function SeatRing({
                   {formatUsdt(view.contribution * BigInt(view.active))}
                 </span>
               </span>
-              <span className="mt-2 text-[13px] leading-tight text-secondary">
+              <span className="mt-2 text-[14px] leading-tight text-secondary">
                 {view.active} paying · seat {recipient} gets it
               </span>
             </>
           ) : (
             <>
-              <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-secondary">
+              <span className="text-[14px] font-semibold uppercase tracking-[0.08em] text-secondary">
                 Seats taken
               </span>
               <span className="tnum mt-2 font-mono text-3xl leading-none text-ink">
                 {view.joined}
                 <span className="text-secondary">/{view.slots}</span>
               </span>
-              <span className="mt-2 text-[13px] leading-tight text-secondary">
+              <span className="mt-2 text-[14px] leading-tight text-secondary">
                 {formatUsdt(view.contribution * BigInt(view.slots))} pot
               </span>
             </>
@@ -149,7 +149,7 @@ export function SeatRing({
           >
             <span className="tnum">{seat.slot}</span>
             {isRecipient ? (
-              <span className="absolute -bottom-2 rounded-full border border-line bg-marigold px-2 py-0.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink">
+              <span className="absolute -bottom-2 rounded-full border border-line bg-marigold px-2 py-0.5 text-[14px] font-semibold uppercase tracking-[0.08em] text-ink">
                 Pot
               </span>
             ) : null}
@@ -170,7 +170,7 @@ export function RingLegend({ className = "" }: { className?: string }) {
     { label: "Gets the pot", className: "bg-marigold" },
   ];
   return (
-    <ul className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[13px] text-secondary ${className}`}>
+    <ul className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[14px] text-secondary ${className}`}>
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-2">
           <span className={`h-2.5 w-2.5 rounded-full ${item.className}`} />

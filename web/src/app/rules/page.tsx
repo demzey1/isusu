@@ -64,7 +64,7 @@ export default function RulesPage() {
                     {contribution} USDT each · {contribution * SEATS} USDT pot
                   </p>
                   <div className="card scroll-box">
-                    <table className="w-full min-w-max text-left text-[13px]">
+                    <table className="w-full min-w-max text-left text-[14px]">
                       <thead className="border-b border-line">
                         <tr>
                           <th className="label whitespace-nowrap px-3 py-3 text-left">Seat</th>
@@ -96,7 +96,7 @@ export default function RulesPage() {
                 </div>
               ))}
             </div>
-            <p className="text-[13px] leading-relaxed text-secondary">
+            <p className="text-[14px] leading-relaxed text-secondary">
               Amounts in USDT. Approvals are always for the exact amount of the action.
             </p>
           </Section>
@@ -123,7 +123,7 @@ export default function RulesPage() {
               If you miss a round after your payout, the contribution is charged from your collateral.
               If it runs out, the seat defaults.
             </p>
-            <p className="border border-clay bg-cream p-4 text-[13px] leading-relaxed text-clay">
+            <p className="border border-clay bg-cream p-4 text-[14px] leading-relaxed text-clay">
               A missed round is not free. Before your payout it costs the seat and all remaining
               collateral.
             </p>
@@ -160,7 +160,7 @@ export default function RulesPage() {
 
         <aside className="card min-w-0 p-5 sm:p-6 lg:sticky lg:top-24">
           <p className="label">Fixed terms</p>
-          <dl className="mt-4 space-y-3 text-[13px]">
+          <dl className="mt-4 space-y-3 text-[14px]">
             {[
               ["Seats", "5"],
               ["Each round", "1 or 2 USDT"],
@@ -182,12 +182,12 @@ export default function RulesPage() {
                 href={`https://bscscan.com/address/${ISUSU_ADDRESS}`}
                 target="_blank"
                 rel="noreferrer"
-                className="scroll-box break-anywhere mt-2 block font-mono text-[13px] leading-relaxed text-ink underline underline-offset-4 hover:text-secondary"
+                className="scroll-box break-anywhere mt-2 block font-mono text-[14px] leading-relaxed text-ink underline underline-offset-4 hover:text-secondary"
               >
                 {ISUSU_ADDRESS}
               </a>
             ) : (
-              <p className="mt-2 text-[13px] text-secondary">No contract configured in this build.</p>
+              <p className="mt-2 text-[14px] text-secondary">No contract configured in this build.</p>
             )}
           </div>
 
@@ -212,7 +212,7 @@ function Section({
   return (
     <section className="mt-12 border-t border-line pt-7">
       <div className="flex items-baseline gap-3">
-        <span className="tnum font-mono text-[13px] text-secondary">{n}</span>
+        <span className="tnum font-mono text-[14px] text-secondary">{n}</span>
         <h2 className="min-w-0">{title}</h2>
       </div>
       <div className="mt-4 space-y-4 text-[17px] leading-relaxed text-body [&_strong]:font-semibold [&_strong]:text-ink">

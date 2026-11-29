@@ -43,7 +43,7 @@ export function RoundPanel({ detail, now }: { detail: CircleDetail; now: number 
       <div className="card min-w-0 p-5 sm:p-6">
         <p className="label text-clay">Deadline passed</p>
         <h2 className="mt-2">This circle did not fill</h2>
-        <p className="mt-3 text-[13px] leading-relaxed text-secondary">
+        <p className="mt-3 text-[14px] leading-relaxed text-secondary">
           {view.joined} of {view.slots} seats were taken. Anyone can cancel it. Each member then
           withdraws their full payment and collateral.
         </p>
@@ -67,7 +67,7 @@ export function RoundPanel({ detail, now }: { detail: CircleDetail; now: number 
       <div className="card min-w-0 p-5 sm:p-6">
         <p className="label text-clay">Cancelled</p>
         <h2 className="mt-2">Full refunds are open</h2>
-        <p className="mt-3 text-[13px] leading-relaxed text-secondary">
+        <p className="mt-3 text-[14px] leading-relaxed text-secondary">
           Payouts never started. Each member pulls back their round-1 payment, collateral and any
           held balance.
         </p>
@@ -83,7 +83,7 @@ export function RoundPanel({ detail, now }: { detail: CircleDetail; now: number 
       <div className="card min-w-0 p-5 sm:p-6">
         <p className="label">Complete</p>
         <h2 className="mt-2">Every round has settled</h2>
-        <p className="mt-3 text-[13px] leading-relaxed text-secondary">
+        <p className="mt-3 text-[14px] leading-relaxed text-secondary">
           Payouts went out automatically as each round closed. Withdraw any returned collateral or
           held payout.
         </p>
@@ -101,7 +101,7 @@ export function RoundPanel({ detail, now }: { detail: CircleDetail; now: number 
           <p className="label">Round {view.round} of {view.slots}</p>
           <h2 className="mt-2">Keep the circle turning</h2>
         </div>
-        <span className="tnum font-mono text-[13px] text-secondary">
+        <span className="tnum font-mono text-[14px] text-secondary">
           {paidCount}/{view.active} paid
         </span>
       </div>
@@ -110,7 +110,7 @@ export function RoundPanel({ detail, now }: { detail: CircleDetail; now: number 
         <p className="label">{overdue ? "Round deadline passed" : "This round closes in"}</p>
         <div className="mt-2">
           {overdue ? (
-            <p className="text-[13px] leading-relaxed text-clay">
+            <p className="text-[14px] leading-relaxed text-clay">
               {closeable
                 ? "Anyone can settle this round now. Unpaid seats are defaulted or charged."
                 : "It is in the 24 hour grace period."}
@@ -119,7 +119,7 @@ export function RoundPanel({ detail, now }: { detail: CircleDetail; now: number 
             <CountdownBlocks target={view.deadline} now={now} />
           )}
         </div>
-        <p className="mt-3 text-[13px] leading-relaxed text-secondary">
+        <p className="mt-3 text-[14px] leading-relaxed text-secondary">
           Ends {formatDate(view.deadline)}. Seat {view.round} receives{" "}
           {formatUsdt(view.contribution * BigInt(view.active))} USDT.
         </p>
@@ -142,7 +142,7 @@ export function RoundPanel({ detail, now }: { detail: CircleDetail; now: number 
         <AgentActions steps={withdrawSteps} />
       </div>
 
-      <p className="mt-4 text-[13px] leading-relaxed text-secondary">
+      <p className="mt-4 text-[14px] leading-relaxed text-secondary">
         A wallet without a seat can still copy a request. The contract rejects actions that do not
         apply to it. Read the rules before acting.
       </p>

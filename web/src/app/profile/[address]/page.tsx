@@ -20,7 +20,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ addres
         <h1 className="mt-4 max-w-2xl">That link does not point to a wallet.</h1>
         <p className="mt-6 text-[17px] leading-relaxed text-secondary">
           A profile link looks like{" "}
-          <span className="scroll-box whitespace-nowrap font-mono text-[13px] text-ink">
+          <span className="scroll-box whitespace-nowrap font-mono text-[14px] text-ink">
             /profile/0x…
           </span>
           .

@@ -35,7 +35,7 @@ export function ProfileView({ address }: { address: Address }) {
       <div className="mt-8 min-w-0">
         <p className="label">On-chain record</p>
         <h1 className="mt-4">Circle history</h1>
-        <p className="scroll-box mt-4 whitespace-nowrap font-mono text-[13px] text-secondary">
+        <p className="scroll-box mt-4 whitespace-nowrap font-mono text-[14px] text-secondary">
           {address}
         </p>
       </div>
@@ -62,7 +62,7 @@ export function ProfileView({ address }: { address: Address }) {
               {formatUsdt(stats.refundable)} USDT
             </p>
           </div>
-          <p className="max-w-md text-[13px] leading-relaxed text-secondary">
+          <p className="max-w-md text-[14px] leading-relaxed text-secondary">
             Open the circle below and copy the withdraw request. Money is always pulled by you.
           </p>
         </div>
@@ -70,13 +70,13 @@ export function ProfileView({ address }: { address: Address }) {
 
       <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <h2>Seats</h2>
-        <p className="text-[13px] text-secondary">Newest first</p>
+        <p className="text-[14px] text-secondary">Newest first</p>
       </div>
 
       {isLoading ? (
-        <p className="card mt-6 p-6 text-[13px] text-secondary">Reading seats from the chain.</p>
+        <p className="card mt-6 p-6 text-[14px] text-secondary">Reading seats from the chain.</p>
       ) : isError ? (
-        <p className="mt-6 border border-clay bg-cream p-5 text-[13px] leading-relaxed text-clay">
+        <p className="mt-6 border border-clay bg-cream p-5 text-[14px] leading-relaxed text-clay">
           Could not read the contract right now. Check the RPC and try again.
         </p>
       ) : entries.length === 0 ? (
@@ -119,17 +119,17 @@ export function ProfileView({ address }: { address: Address }) {
                       <p className="flex flex-wrap items-center gap-2">
                         <span className="font-display text-xl text-ink">Circle #{entry.id}</span>
                         <span
-                          className={`inline-flex min-h-6 items-center rounded-full border border-line px-2 py-0.5 text-[13px] font-semibold uppercase tracking-[0.08em] ${STATUS_TONE[status]}`}
+                          className={`inline-flex min-h-6 items-center rounded-full border border-line px-2 py-0.5 text-[14px] font-semibold uppercase tracking-[0.08em] ${STATUS_TONE[status]}`}
                         >
                           {STATUS_LABEL[status]}
                         </span>
                         {entry.member.defaulted ? (
-                          <span className="inline-flex min-h-6 items-center rounded-full border border-clay px-2 py-0.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-clay">
+                          <span className="inline-flex min-h-6 items-center rounded-full border border-clay px-2 py-0.5 text-[14px] font-semibold uppercase tracking-[0.08em] text-clay">
                             Defaulted
                           </span>
                         ) : null}
                       </p>
-                      <p className="mt-1 text-[13px] leading-relaxed text-secondary">
+                      <p className="mt-1 text-[14px] leading-relaxed text-secondary">
                         Seat {entry.member.slot} · {formatUsdt(entry.view.contribution)} USDT each
                         round · {entry.view.slots} seats
                       </p>
@@ -139,16 +139,16 @@ export function ProfileView({ address }: { address: Address }) {
                   <div className="flex items-end justify-between gap-6 lg:justify-end">
                     <div className="min-w-0 lg:text-right">
                       <p className="label">Paid in / out</p>
-                      <p className="tnum mt-1 font-mono text-[13px] text-ink">
+                      <p className="tnum mt-1 font-mono text-[14px] text-ink">
                         {formatUsdt(entry.member.deposited)} / {formatUsdt(entry.member.received)}
                       </p>
                       {showCredit ? (
-                        <p className="tnum mt-1 font-mono text-[13px] text-ink">
+                        <p className="tnum mt-1 font-mono text-[14px] text-ink">
                           {formatUsdt(entry.member.credit)} to withdraw
                         </p>
                       ) : null}
                       {showNet ? (
-                        <p className="tnum mt-1 font-mono text-[13px] text-secondary">
+                        <p className="tnum mt-1 font-mono text-[14px] text-secondary">
                           {netLabel(net)} net
                         </p>
                       ) : null}

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useId, useState } from "react";
 import { getAddress, isAddress, type Address } from "viem";
 
 import { formatUsdt } from "@/lib/format";
@@ -63,11 +63,11 @@ function CheckTile({
   value: string;
   state?: "idle" | "ok" | "warn";
 }) {
-  const tone = state === "warn" ? "text-clay" : state === "ok" ? "text-ink" : "text-secondary";
+  const tone = state === "warn" ? "text-clay" : "text-text";
   return (
-    <div className="rounded-xl border border-line bg-cream px-3 py-2">
-      <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-secondary">{label}</dt>
-      <dd className={`tnum mt-1 truncate font-mono text-[13px] ${tone}`} title={value}>
+    <div className="min-w-0 rounded-[10px] border border-line bg-bg px-3 py-2">
+      <dt className="text-[14px] font-medium text-muted">{label}</dt>
+      <dd className={`tnum mt-0.5 truncate font-mono text-[14px] ${tone}`} title={value}>
         {value}
       </dd>
     </div>
@@ -76,7 +76,7 @@ function CheckTile({
 
 function WalletChecks({ address }: { address: Address }) {
   const { data, isLoading, isError } = useAgenticWalletChecks(address);
-  const gridClass = "grid grid-cols-3 gap-2 sm:max-w-[19rem]";
+  const gridClass = "grid grid-cols-3 gap-2";
 
   if (isLoading) {
     return (
@@ -103,16 +103,20 @@ function WalletChecks({ address }: { address: Address }) {
         value={data.agentIdBalance > 0n ? "Held" : "None"}
         state={data.agentIdBalance > 0n ? "ok" : "warn"}
       />
-      <CheckTile label="USDT" value={formatUsdt(data.usdtBalance)} state="ok" />
-      <CheckTile label="Allowance" value={formatUsdt(data.allowance)} state="ok" />
+      <CheckTile label="USDT" value={formatUsdt(data.usdtBalance)} />
+      <CheckTile label="Allowance" value={formatUsdt(data.allowance)} />
     </dl>
   );
 }
 
-/** One address field for the whole app. It never connects or signs anything. */
+/**
+ * The only address input in the app. It lives inside the Agent actions panel,
+ * stores a public address, and never connects or signs anything.
+ */
 export function AgenticWalletField() {
   const { address, setAddress, loaded } = useAgenticWallet();
   const [draft, setDraft] = useState("");
+  const inputId = useId();
 
   useEffect(() => {
     if (loaded && address) setDraft(address);
@@ -129,44 +133,39 @@ export function AgenticWalletField() {
   }
 
   return (
-    <section className="border-b border-line bg-cream" aria-label="Agentic Wallet">
-      <div className="container-shell flex flex-col gap-4 py-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="min-w-0 flex-1">
-          <label
-            htmlFor="agentic-wallet-address"
-            className="block text-xs font-semibold uppercase tracking-[0.08em] text-secondary"
-          >
-            Your Agentic Wallet address
-          </label>
-          <input
-            id="agentic-wallet-address"
-            value={draft}
-            onChange={(event) => onChange(event.target.value)}
-            placeholder="Public address"
-            autoComplete="off"
-            spellCheck={false}
-            aria-invalid={invalid}
-            className="mt-2 w-full min-w-0 rounded-xl border border-line bg-cream px-3 py-2.5 font-mono text-sm text-ink outline-none transition-colors placeholder:text-secondary focus:border-marigold"
-          />
-          {invalid ? (
-            <p className="mt-2 text-[13px] text-clay" role="alert">
-              Enter a valid BSC address.
-            </p>
-          ) : (
-            <p className="mt-2 text-[13px] text-secondary">
-              Public address only. Nothing is connected or signed.
-            </p>
-          )}
-        </div>
+    <div className="min-w-0">
+      <label htmlFor={inputId} className="block text-[14px] font-medium text-text">
+        Agentic Wallet address
+      </label>
+      <input
+        id={inputId}
+        value={draft}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="0x…"
+        autoComplete="off"
+        spellCheck={false}
+        aria-invalid={invalid}
+        className="mt-2 h-11 w-full min-w-0 rounded-[10px] border border-line bg-bg px-3 font-mono text-[14px] text-text outline-none transition-colors duration-200 placeholder:text-muted focus:border-text"
+      />
+      {invalid ? (
+        <p className="mt-2 text-[14px] text-clay" role="alert">
+          Enter a valid BSC address.
+        </p>
+      ) : (
+        <p className="mt-2 text-[14px] text-muted">
+          Public address only. Nothing is connected or signed.
+        </p>
+      )}
 
-        {address ? (
+      {address ? (
+        <div className="mt-3">
           <WalletChecks address={address} />
-        ) : (
-          <p className="text-[13px] leading-relaxed text-secondary lg:max-w-[19rem]">
-            Add your address to see the read-only chain checks.
-          </p>
-        )}
-      </div>
-    </section>
+        </div>
+      ) : (
+        <p className="mt-3 text-[14px] leading-relaxed text-muted">
+          Add your address to fill in --from and see the read-only chain checks.
+        </p>
+      )}
+    </div>
   );
 }

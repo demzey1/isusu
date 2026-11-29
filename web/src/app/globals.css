@@ -1,73 +1,110 @@
 @import "tailwindcss";
 
-@theme {
-  --color-cream: #F6EFE3;
-  --color-ink: #14110F;
-  --color-marigold: #F2A93B;
-  --color-moss: #3C7A57;
-  --color-clay: #C8553D;
-  --color-body: #3A352F;
-  --color-secondary: #5C554C;
-  --color-line: rgba(20, 17, 15, 0.12);
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+
+  /* Kept as aliases so older surfaces stay readable while pages are rebuilt. */
+  --color-cream: var(--bg);
+  --color-ink: var(--text);
+  --color-body: var(--text);
+  --color-secondary: var(--muted);
+  --color-marigold: var(--accent);
+
+  --color-moss: #3c7a57;
+  --color-clay: #c8553d;
 
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 
   --radius-card: 12px;
+  --radius-btn: 10px;
+
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6efe3;
+  --surface: #fbf7ef;
+  --text: #14110f;
+  --muted: #5c554c;
+  --border: rgba(20, 17, 15, 0.12);
+  --accent: #f2a93b;
+  --accent-ink: #14110f;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14110f;
+  --surface: #1d1916;
+  --text: #f6efe3;
+  --muted: #b7ac9d;
+  --border: rgba(246, 239, 227, 0.14);
+  --accent: #f2a93b;
+  --accent-ink: #14110f;
 }
 
 @layer base {
   :root {
     --shell-max: 1120px;
     --gutter: clamp(20px, 4vw, 40px);
-    --section-space: clamp(64px, 10vw, 128px);
-
-    --space-1: 4px;
-    --space-2: 8px;
-    --space-3: 12px;
-    --space-4: 16px;
-    --space-5: 24px;
-    --space-6: 32px;
-    --space-7: 48px;
-    --space-8: 72px;
-    --space-9: 112px;
+    --section-space: clamp(48px, 8vw, 96px);
   }
 
   html {
-    background: var(--color-cream);
+    background: var(--bg);
     scroll-behavior: smooth;
   }
 
   body {
     min-height: 100dvh;
     overflow-x: clip;
-    background: var(--color-cream);
-    color: var(--color-body);
+    background: var(--bg);
+    color: var(--text);
     font-family: var(--font-sans);
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
   h1,
-  h2 {
-    color: var(--color-ink);
+  h2,
+  h3 {
+    color: var(--text);
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
 
   h1 {
-    font-size: clamp(2.5rem, 6vw, 5rem);
-    line-height: 1.02;
-    letter-spacing: -0.01em;
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    font-weight: 700;
+    line-height: 1.05;
   }
 
   h2 {
-    font-size: clamp(1.75rem, 3.5vw, 2.75rem);
-    line-height: 1.08;
-    letter-spacing: -0.01em;
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    line-height: 1.12;
+  }
+
+  h3 {
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    line-height: 1.2;
   }
 
   code,
@@ -77,8 +114,13 @@
   }
 
   ::selection {
-    background: var(--color-marigold);
-    color: var(--color-ink);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
   }
 }
 
@@ -95,18 +137,18 @@
   }
 
   .card {
-    border: 1px solid var(--color-line);
+    border: 1px solid var(--border);
     border-radius: var(--radius-card);
-    background: var(--color-cream);
+    background: var(--surface);
   }
 
   .label {
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-secondary);
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0;
+    text-transform: none;
   }
 
   .scroll-box {
@@ -127,6 +169,31 @@
 
   .break-anywhere {
     overflow-wrap: anywhere;
+  }
+
+  .theme-moon {
+    display: none;
+  }
+
+  [data-theme="dark"] .theme-sun {
+    display: none;
+  }
+
+  [data-theme="dark"] .theme-moon {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  header,
+  footer,
+  main,
+  .card {
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease;
   }
 }
 

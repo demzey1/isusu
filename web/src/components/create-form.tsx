@@ -55,7 +55,7 @@ function OptionButton({
       <span className="shrink-0 whitespace-nowrap font-mono text-[15px] font-medium">{label}</span>
       {hint ? (
         <span
-          className={`min-w-0 text-right text-[13px] leading-tight ${
+          className={`min-w-0 text-right text-[14px] leading-tight ${
             selected ? "text-ink/70" : "text-secondary"
           }`}
         >
@@ -112,7 +112,7 @@ export function CreateForm() {
               />
             ))}
           </div>
-          <p className="mt-2 text-[13px] leading-relaxed text-secondary">
+          <p className="mt-2 text-[14px] leading-relaxed text-secondary">
             USDT on BNB Chain. The pot is five times the contribution.
           </p>
         </fieldset>
@@ -144,13 +144,13 @@ export function CreateForm() {
               />
             ))}
           </div>
-          <p className="mt-2 text-[13px] leading-relaxed text-secondary">
+          <p className="mt-2 text-[14px] leading-relaxed text-secondary">
             If the circle is not full by then, anyone can cancel and every member withdraws
             everything.
           </p>
         </fieldset>
 
-        <p className="mt-8 border-t border-line pt-5 text-[13px] leading-relaxed text-secondary">
+        <p className="mt-8 border-t border-line pt-5 text-[14px] leading-relaxed text-secondary">
           Terms are fixed at creation. Opening a circle costs no USDT, only the network fee.
         </p>
       </section>
@@ -182,13 +182,13 @@ export function CreateForm() {
             ))}
           </dl>
 
-          <p className="mt-5 rounded-xl bg-marigold/10 p-3 text-[13px] leading-relaxed text-body">
+          <p className="mt-5 rounded-xl bg-marigold/10 p-3 text-[14px] leading-relaxed text-body">
             Seat 1 pays {formatUsdt(summary.firstSeat)} USDT today and takes the first pot. Seat 5
             pays {formatUsdt(summary.lastSeat)} USDT and waits{" "}
             {formatDuration((SEATS - 1) * roundDays * 86400)}.
           </p>
 
-          <ul className="mt-4 space-y-2 text-[13px] leading-relaxed text-secondary">
+          <ul className="mt-4 space-y-2 text-[14px] leading-relaxed text-secondary">
             {["No admin, owner or pause.", "Payouts are automatic.", "Missing a round can cost a seat."].map(
               (item) => (
                 <li key={item} className="flex gap-2">
